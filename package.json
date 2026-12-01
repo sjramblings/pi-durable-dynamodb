@@ -1,0 +1,67 @@
+{
+  "name": "@sjramblings/pi-durable-dynamodb",
+  "version": "0.1.0",
+  "description": "A DynamoDB (plus S3 for large values) storage backend for @earendil-works/pi-durable, with a single-writer fence per session.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sjramblings/pi-durable-dynamodb.git"
+  },
+  "homepage": "https://github.com/sjramblings/pi-durable-dynamodb#readme",
+  "bugs": {
+    "url": "https://github.com/sjramblings/pi-durable-dynamodb/issues"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "bun": "./src/index.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "keywords": [
+    "pi",
+    "pi-durable",
+    "dynamodb",
+    "s3",
+    "aws",
+    "agent",
+    "storage"
+  ],
+  "peerDependencies": {
+    "@earendil-works/pi-durable": "1.7.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1181.0",
+    "@aws-sdk/client-s3": "3.1181.0"
+  },
+  "devDependencies": {
+    "@earendil-works/chord": "1.7.0",
+    "@earendil-works/pi-ai": "1.7.0",
+    "@earendil-works/pi-durable": "1.7.0",
+    "@types/node": "22.19.1",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
+    "clean": "rm -rf dist",
+    "prepack": "rm -rf dist && node ./node_modules/typescript/bin/tsc -p tsconfig.json",
+    "typecheck": "node ./node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "test": "bun test test/unit"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,77 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Storage for pi-durable-dynamodb: one DynamoDB table (one partition per session) and one S3 bucket for batch bodies
+  over 350 KB. Items expire through DynamoDB TTL on the `ttl` attribute; spilled bodies expire through a lifecycle rule
+  on their prefix.
+
+Parameters:
+  TableName:
+    Type: String
+    Description: Name of the DynamoDB table.
+  BucketName:
+    Type: String
+    Description: Globally unique name of the S3 bucket for large batch bodies.
+  SpillPrefix:
+    Type: String
+    Default: batches/
+    Description: Key prefix the storage writes large bodies under (the `prefix` option, default "batches/").
+  RetentionDays:
+    Type: Number
+    Default: 180
+    MinValue: 1
+    Description: >-
+      Days after which a spilled body is deleted. Set it to at least the retention your `ttl` option gives a session,
+      so a body never expires before the items that point at it.
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-spilled-bodies
+            Status: Enabled
+            Prefix: !Ref SpillPrefix
+            ExpirationInDays: !Ref RetentionDays
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+Outputs:
+  TableName:
+    Value: !Ref Table
+  BucketName:
+    Value: !Ref Bucket
