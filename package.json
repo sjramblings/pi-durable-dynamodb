@@ -49,7 +49,7 @@
   },
   "devDependencies": {
     "@earendil-works/chord": "1.7.0",
-    "@earendil-works/pi-ai": "1.7.0",
+    "@earendil-works/pi-ai": "1.8.0",
     "@earendil-works/pi-durable": "1.7.0",
     "@types/node": "22.19.1",
     "typescript": "7.0.2"
